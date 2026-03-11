@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商務英語會話：純淨口說演練版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #F9FAFB;
+            color: #1F2937;
+            -webkit-font-smoothing: antialiased;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+        }
+        .playing-pulse {
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="pb-24">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50 glass-panel">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-2xl shadow-sm text-emerald-600">
+                    🎙️
+                </div>
+                <div>
+                    <h1 class="text-xl font-black text-gray-900 tracking-tight">應用商學系：商務英語</h1>
+                    <p class="text-xs font-bold text-emerald-600">純淨學習版 ‧ 雙軌發音與一鍵複製</p>
+                </div>
+            </div>
+            <div class="hidden sm:block text-sm text-gray-500 font-medium">
+                慧楨的雲端專屬練功房
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        
+        <!-- 講次導航 -->
+        <section class="mb-6 sticky top-[80px] z-40 bg-[#F9FAFB] py-2 animate-fade-in">
+            <div id="lecture-nav" class="flex overflow-x-auto gap-3 pb-2 hide-scrollbar">
+                <!-- 動態生成 -->
+            </div>
+        </section>
+
+        <!-- 學習階段切換 -->
+        <section class="mb-6 animate-fade-in">
+            <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-gray-100 flex overflow-hidden">
+                <button class="stage-tab flex-1 py-3 text-sm font-black rounded-xl transition-all bg-emerald-600 text-white shadow-md" data-stage="words" id="tab-words">單字</button>
+                <button class="stage-tab flex-1 py-3 text-sm font-black rounded-xl transition-all text-gray-400 hover:bg-gray-50" data-stage="phrases" id="tab-phrases">語塊</button>
+                <button class="stage-tab flex-1 py-3 text-sm font-black rounded-xl transition-all text-gray-400 hover:bg-gray-50" data-stage="sentence" id="tab-sentence">句子</button>
+            </div>
+        </section>
+
+        <!-- 內容渲染區 -->
+        <section id="content-container" class="space-y-8">
+            <!-- 動態生成 -->
+        </section>
+
+    </main>
+
+    <script>
+        // --- 完整整合資料庫 (L1-L6 + 補充作業 L7) ---
+        const lecturesData = [
+            { id: 'L1', topic: "第一講", sentences: [
+                { id: 1, translation: "你能幫我準備工作面試嗎？", stages: { words: [{ en: "prepare", ipa: "[prɪˈper]", zh: "(v.) 準備", tip: "重音在第二節 pare！", posShift: "名詞為 preparation [ˌprepəˈreɪʃn]，重音轉移到 ra！", phonics: "動詞 pre 輕唸，名詞 prep 要發出短音 [prep]。", collocations: [{ en: "in preparation for", zh: "為...做準備" }] }] }, phrases: ["Can you help me", "with my job interview?"], sentence: "Can you help me with my job interview?" },
+                { id: 2, translation: "你應該錄用我，因為我的經驗與職缺要求一致。", stages: { words: [{ en: "experience", ipa: "[ɪkˈspɪriəns]", zh: "(n.) 經驗", breakdown: "ex- (外) + peri- (嘗試) ➡️ 向外嘗試後留下的體會。" }, { en: "aligned", ipa: "[əˈlaɪnd]", zh: "(adj.) 一致的", phonics: "gn 組合時，g 不發音！", collocations: [{ en: "be aligned with", zh: "與...一致 (重點 with)" }] }] }, phrases: ["You should hire me", "because my experience", "is aligned with", "the requirements."], sentence: "You should hire me because my experience is aligned with the requirements in your job listing." },
+                { id: 3, translation: "我在餐旅業有三年的漸進式經驗，從櫃檯晉升到禮賓人員。", stages: { words: [{ en: "hospitality", ipa: "[ˌhɑːspɪˈtæləti]", zh: "(n.) 餐旅業", tip: "hospital 是照顧病人，hospitality 是款待旅人。", phonics: "重音在 tal。" }] }, phrases: ["progressive experience", "in the hospitality industry"], sentence: "I have three years' progressive experience in the hospitality industry, advancing from my initial role as a front desk associate with The Lalu to my current position there as a concierge." },
+                { id: 4, translation: "我會將那謹記在心。", stages: { words: [{ en: "mind", ipa: "[maɪnd]", zh: "(n.) 心智", collocations: [{ en: "keep that in mind", zh: "謹記在心 (重點 in)" }] }] }, phrases: ["I'll keep that", "in mind."], sentence: "I'll keep that in mind." },
+                { id: 5, translation: "讓我們繼續進行下一個問題。", stages: { words: [{ en: "move on", ipa: "[muːv ɑːn]", zh: "(phr.) 繼續前進", phonics: "這兩個字可以連音，唸起來像 moo-von。", collocations: [{ en: "move on to", zh: "繼續進行到... (重點 on)" }] }] }, phrases: ["Let's move on", "to the next question."], sentence: "Let's move on to the next question." },
+                { id: 6, translation: "我喜歡在市中心工作。", stages: { words: [{ en: "center", ipa: "[ˈsentər]", zh: "(n.) 中心", collocations: [{ en: "in the city center", zh: "在市中心 (重點 in)" }] }] }, phrases: ["I love to work", "in the city center."], sentence: "I love to work in the city center." },
+                { id: 7, translation: "那就是為什麼我想應徵他們公司的這個職位。", stages: { words: [{ en: "apply", ipa: "[əˈplaɪ]", zh: "(v.) 申請", posShift: "名詞為 application [ˌæplɪˈkeɪʃn]。", collocations: [{ en: "apply for a position", zh: "應徵職位 (重點 for)" }] }] }, phrases: ["That's why I want", "to apply for", "this position."], sentence: "That's why I want to apply for this position in their company." },
+                { id: 8, translation: "具體說明讓你適合這個職位的因素，並提及吸引你的方面。", stages: { words: [{ en: "appeal", ipa: "[əˈpiːl]", zh: "(v.) 吸引", similarity: "小心不要和 appear (出現) 搞混！", collocations: [{ en: "appeal to someone", zh: "吸引某人 (重點 to)" }] }] }, phrases: ["appeal to you most."], sentence: "Then be specific about what makes you a good fit for this role, and mention aspects of the company that appeal to you most." },
+                { id: 9, translation: "當我感到有壓力時，我會專注於我的呼吸。", stages: { words: [{ en: "focus", ipa: "[ˈfoʊkəs]", zh: "(v.) 專注", collocations: [{ en: "focus on", zh: "專注於... (重點 on)" }] }, { en: "breathing", ipa: "[ˈbriːðɪŋ]", zh: "(n.) 呼吸", phonics: "th 發有聲的 [ð]！舌尖咬住震動。" }] }, phrases: ["I focus on my breathing."], sentence: "When I feel stressed, I focus on my breathing." },
+                { id: 10, translation: "我會在上班前的早晨練習引導式冥想。", stages: { words: [{ en: "meditation", ipa: "[ˌmedɪˈteɪʃn]", zh: "(n.) 冥想", breakdown: "meditate (冥想) + -ion。", collocations: [{ en: "in the morning", zh: "在早晨 (重點 in)" }] }] }, phrases: ["I practice guided meditation", "in the morning"], sentence: "I practice guided meditation in the morning before work." }
+            ]},
+            { id: 'L2', topic: "第二講", sentences: [
+                { id: 1, translation: "我打來是要在中心為展覽預訂一個攤位。", stages: { words: [{ en: "exhibition", ipa: "[ˌeksɪˈbɪʃn]", zh: "(n.) 展覽", phonics: "h 不發音！唸作 ek-si-bi-shun。", collocations: [{ en: "at your center", zh: "在中心 (重點 at)" }] }] }, phrases: ["book a booth", "for the exhibition", "at your center."], sentence: "Hi, there. I am calling to book a booth for the Body, Mind & Soul Exhibition at your center." },
+                { id: 2, translation: "需要我簡報我們提供的攤位種類嗎？", stages: { words: [{ en: "brief", ipa: "[briːf]", zh: "(v.) 簡報", collocations: [{ en: "brief you on", zh: "向你簡報 (重點 on)" }] }] }, phrases: ["Shall I brief you on", "the kinds of booths"], sentence: "Shall I brief you on the kinds of booths we are offering?" },
+                { id: 3, translation: "它們在大小、尺寸和價格方面完全不同。", stages: { words: [{ en: "dimensions", ipa: "[daɪˈmenʃnz]", zh: "(n.) 尺寸", collocations: [{ en: "in terms of", zh: "在...方面 (重點 in)" }] }] }, phrases: ["in terms of", "size and price."], sentence: "They are totally different in terms of size, dimensions, and price." },
+                { id: 4, translation: "直線型攤位對您來說可能是個好選擇。", stages: { words: [{ en: "option", ipa: "[ˈɑːpʃn]", zh: "(n.) 選擇", similarity: "和 opinion (意見) 長得很像，要注意區分喔。", collocations: [{ en: "option for you", zh: "對你的選擇 (重點 for)" }] }] }, phrases: ["may be a good option", "for you."], sentence: "Then linear booths may be a good option for you." },
+                { id: 5, translation: "包含套裝方案會是新台幣 95,000 元。", stages: { words: [{ en: "package", ipa: "[ˈpækɪdʒ]", zh: "(n.) 套裝", phonics: "字尾 age 經常弱化發成 [ɪdʒ]。", collocations: [{ en: "with a package", zh: "包含套裝 (重點 with)" }] }] }, phrases: ["It will be NT$ 95,000", "with a package."], sentence: "It will be NT$ 95,000 with a package." },
+                { id: 6, translation: "您想要我將申請連結 e-mail 給您嗎？", stages: { words: [{ en: "e-mail", ipa: "[ˈiːmeɪl]", zh: "(v.) 寄信", collocations: [{ en: "link to you", zh: "寄給你 (重點 to)" }] }] }, phrases: ["to e-mail the link", "to you?"], sentence: "Would you like me to e-mail the online application link to you?" },
+                { id: 7, translation: "請將 e-mail 寄到 john@gmail.com 給我。", stages: { words: [{ en: "address", ipa: "[ˈædres]", zh: "(n.) 地址", collocations: [{ en: "e-mail me at", zh: "寄到...信箱 (重點 at)" }], posShift: "名詞「地址」是 {address:add dress}，重音在前 [ˈædres]；動詞「稱呼」是 {address:uh dress}，重音在後 [əˈdres]。點擊發音秒切換體會！" }] }, phrases: ["Please e-mail me", "at john@gmail.com."], sentence: "Please e-mail me at john@gmail.com." },
+                { id: 8, translation: "我該如何繼續進行預訂？", stages: { words: [{ en: "proceed", ipa: "[prəˈsiːd]", zh: "(v.) 繼續進行", similarity: "小心 precede (在...之前)！proceed 是繼續前進。", collocations: [{ en: "proceed with", zh: "繼續進行 (重點 with)" }] }] }, phrases: ["How should I proceed", "with the booking?"], sentence: "How should I proceed with the booking?" },
+                { id: 9, translation: "我們會將直線型攤位安排成一條直線。", stages: { words: [{ en: "straight", ipa: "[streɪt]", zh: "(adj.) 直的", collocations: [{ en: "in a straight line", zh: "排成一直線 (重點 in)" }] }] }, phrases: ["arrange booths", "in a straight line."], sentence: "We'll arrange linear booths in a straight line." },
+                { id: 10, translation: "它們被其他參展商的攤位包圍。", stages: { words: [{ en: "surrounded", ipa: "[səˈraʊndɪd]", zh: "(adj.) 被包圍的", collocations: [{ en: "surrounded by", zh: "被...包圍 (重點 by)" }, { en: "to the left and right", zh: "左右兩側 (重點 to)" }] }] }, phrases: ["They are surrounded", "by other booths", "to the left and right."], sentence: "They are surrounded by other exhibitors' booths to the left and right." }
+            ]},
+            { id: 'L3', topic: "第三講", sentences: [
+                { id: 1, translation: "我們在這裡討論商展的展覽攤位。", stages: { words: [{ en: "discuss", ipa: "[dɪˈskʌs]", zh: "(v.) 討論", tip: "discuss 後面「絕對不能」加 about！直接加討論的事物即可。", collocations: [{ en: "booth for the trade show", zh: "商展的攤位 (重點 for)" }] }] }, phrases: ["discuss our booth", "for the trade show."], sentence: "We are here to discuss our exhibition booth for the trade show." },
+                { id: 2, translation: "我想我會選擇半島型攤位。", stages: { words: [{ en: "peninsula", ipa: "[pəˈnɪnsələ]", zh: "(n.) 半島", breakdown: "pene- (幾乎) + insula (島嶼) ➡️ 幾乎是個島。", collocations: [{ en: "go for", zh: "選擇... (重點 for)" }] }] }, phrases: ["I would go for", "the peninsula booth."], sentence: "I think I would go for the peninsula booth." },
+                { id: 3, translation: "抱歉，你剛才說的最後幾個字我沒聽清楚。", stages: { words: [{ en: "catch", ipa: "[kætʃ]", zh: "(v.) 捕捉", tip: "表示「沒聽清楚」非常有禮貌的商務說法。", collocations: [{ en: "run that by me", zh: "跟我複述 (重點 by)" }] }] }, phrases: ["run that by me again."], sentence: "Sorry, I didn't catch the last few words of what you just said. Could you please run that by me again?" },
+                { id: 4, translation: "你們為什麼都對半島型攤位這麼感興趣？", stages: { words: [{ en: "keen", ipa: "[kiːn]", zh: "(adj.) 熱衷的", collocations: [{ en: "keen on", zh: "熱衷於... (重點 on)" }] }] }, phrases: ["so keen on", "this booth?"], sentence: "Why are you all so keen on a peninsula booth?" },
+                { id: 5, translation: "我們的產品體積龐大，會佔據很多空間。", stages: { words: [{ en: "bulky", ipa: "[ˈbʌlki]", zh: "(adj.) 龐大笨重的", collocations: [{ en: "take up", zh: "佔據 (重點 up)" }] }] }, phrases: ["products are bulky", "take up a lot of space."], sentence: "All of our products are very bulky and they will take up a lot of space." },
+                { id: 6, translation: "潛在買家在欣赏產品時可以舒適地四處走動。", stages: { words: [{ en: "potential", ipa: "[pəˈtenʃl]", zh: "(adj.) 潛在的", phonics: "字尾 tial 幾乎都發 [ʃl] 的音喔！", collocations: [{ en: "move around", zh: "四處走動 (重點 around)" }] }] }, phrases: ["move around comfortably."], sentence: "Besides, a peninsula booth can allow our potential buyers to move around comfortably while enjoying our newly launched products." },
+                { id: 7, translation: "我們需要在角落放置舒適的椅子。", stages: { words: [{ en: "station", ipa: "[ˈsteɪʃn]", zh: "(v.) 放置", similarity: "當心 stationery (文具)！這裡把 station 當動詞用。", collocations: [{ en: "in the corner", zh: "在角落 (重點 in)" }] }] }, phrases: ["station chairs", "in the corner."], sentence: "We also need to station some comfy chairs in the corner to make our booths more inviting." },
+                { id: 8, translation: "感謝您提供寶貴的意見。", stages: { words: [{ en: "invaluable", ipa: "[ɪnˈvæljuəbl]", zh: "(adj.) 極寶貴的", tip: "注意！in- 在這裡不是否定，而是加強語氣！極其寶貴。", collocations: [{ en: "Thanks for", zh: "感謝... (重點 for)" }] }] }, phrases: ["Thanks for", "your input."], sentence: "Thanks for your invaluable input." },
+                { id: 9, translation: "我想我們達成共識了。", stages: { words: [{ en: "page", ipa: "[peɪdʒ]", zh: "(n.) 頁面", collocations: [{ en: "on the same page", zh: "共識 (重點 on)" }] }] }, phrases: ["we are", "on the same page."], sentence: "I guess we are on the same page." },
+                { id: 10, translation: "我們將採用三乘六公尺的半島型攤位。", stages: { words: [{ en: "going", ipa: "[ˈɡoʊɪŋ]", zh: "(v.) 去/採用", collocations: [{ en: "going with", zh: "採用... (重點 with)" }] }] }, phrases: ["going with", "a peninsula booth."], sentence: "We're going with a three by six meter peninsula booth." }
+            ]},
+            { id: 'L4', topic: "第四講", sentences: [
+                { id: 1, translation: "我來這裡是為了確保你擁有會議所需的一切。", stages: { words: [{ en: "sure", ipa: "[ʃʊr]", zh: "(adj.) 確定的", collocations: [{ en: "need for the meeting", zh: "會議所需 (重點 for)" }] }] }, phrases: ["you need for the meeting."], sentence: "I am here to make sure that you have everything you need for the meeting." },
+                { id: 2, translation: "你想要我現在把你的筆電連接到投影機嗎？", stages: { words: [{ en: "connect", ipa: "[kəˈnekt]", zh: "(v.) 連接", collocations: [{ en: "connect your laptop to", zh: "把筆電連接到 (重點 to)" }] }, { en: "projector", ipa: "[prəˈdʒektər]", zh: "(n.) 投影機", phonics: "重音在 jec [dʒek]！" }] }, phrases: ["to connect your laptop", "to the projector now?"], sentence: "Do you want me to connect your laptop to the projector now?" },
+                { id: 3, translation: "你人真好。", stages: { words: [{ en: "kind", ipa: "[kaɪnd]", zh: "(adj.) 仁慈的", collocations: [{ en: "kind of you", zh: "你人真好 (重點 of)" }] }] }, phrases: ["That's very kind", "of you."], sentence: "That's very kind of you." },
+                { id: 4, translation: "WiFi的密碼是多少？", stages: { words: [{ en: "password", ipa: "[ˈpæswɜːrd]", zh: "(n.) 密碼", collocations: [{ en: "password for the WiFi", zh: "WiFi的密碼 (重點 for)" }] }] }, phrases: ["What is the password", "for the WiFi?"], sentence: "What is the password for the WiFi?" },
+                { id: 5, translation: "這根線應該連接到擴音器的這個連接埠。", stages: { words: [{ en: "wire", ipa: "[waɪər]", zh: "(n.) 線", collocations: [{ en: "connected to", zh: "連接到 (重點 to)" }] }] }, phrases: ["should be connected to", "this port for the speaker."], sentence: "This wire here should be connected to this port for the speaker." },
+                { id: 6, translation: "及時一針省九針（防微杜漸）。", stages: { words: [{ en: "stitch", ipa: "[stɪtʃ]", zh: "(n.) 縫線", collocations: [{ en: "A stitch in time", zh: "及時一針 (重點 in)" }] }] }, phrases: ["A stitch in time", "saves nine."], sentence: "A stitch in time saves nine." },
+                { id: 7, translation: "你可以檢查一下所有的設施嗎？", stages: { words: [{ en: "facilities", ipa: "[fəˈsɪlətiz]", zh: "(n.) 設施", collocations: [{ en: "go over", zh: "檢查/複習 (重點 over)" }] }] }, phrases: ["Could you go over", "all the facilities"], sentence: "Could you go over all the facilities to ensure that everything works?" },
+                { id: 8, translation: "你對細節確實很有眼光。", stages: { words: [{ en: "detail", ipa: "[ˈdiːteɪl]", zh: "(n.) 細節", collocations: [{ en: "an eye for detail", zh: "對細節有眼光 (重點 for)" }] }] }, phrases: ["You do have", "an eye for detail."], sentence: "You do have an eye for detail." },
+                { id: 9, translation: "謝謝你的讚美。", stages: { words: [{ en: "compliment", ipa: "[ˈkɑːmplɪmənt]", zh: "(n.) 讚美", similarity: "小心 complement (補充)！中間是 i 的才是讚美喔。", collocations: [{ en: "Thank you for", zh: "謝謝你... (重點 for)" }] }] }, phrases: ["Thank you", "for the compliment."], sentence: "Thank you for the compliment." },
+                { id: 10, translation: "如果出現未預見的問題，請聯絡我。", stages: { words: [{ en: "unforeseen", ipa: "[ˌʌnfɔːrˈsiːn]", zh: "(adj.) 未預見的", breakdown: "un- (不) + fore- (前) + seen (看見) ➡️ 沒提前看到的。", collocations: [{ en: "come up", zh: "出現、發生 (重點 up)" }] }] }, phrases: ["unforeseen problems", "come up"], sentence: "Please do feel free to contact me if any other unforeseen problems come up during the meeting." }
+            ]},
+            { id: 'L5', topic: "第五講", sentences: [
+                { id: 1, translation: "妳完成給主題演講者的邀請函了嗎？", stages: { words: [{ en: "invitation", ipa: "[ˌɪnvɪˈteɪʃn]", zh: "(n.) 邀請函", collocations: [{ en: "are you done with", zh: "你完成了...嗎 (重點 with)" }] }] }, phrases: ["are you done with", "the invitation letters"], sentence: "Hi, Janet, are you done with the invitation letters to the keynote speakers?" },
+                { id: 2, translation: "我不確定是否包含關於報銷政策的充足資訊。", stages: { words: [{ en: "reimbursement", ipa: "[ˌriːɪmˈbɜːrsmənt]", zh: "(n.) 報銷", breakdown: "re- (回) + im- (進) + burse (錢包) + ment ➡️ 把錢放回錢包。", phonics: "這個字很長，跟著音標慢慢唸：ri-im-burs-ment。", collocations: [{ en: "information about", zh: "關於...的資訊 (重點 about)" }] }] }, phrases: ["sufficient information about", "our reimbursement policy."], sentence: "I'm not sure whether I've included sufficient information about our reimbursement policy." },
+                { id: 3, translation: "他們將獲得實際差旅和生活費用的報銷。", stages: { words: [{ en: "subsistence", ipa: "[səbˈsɪstəns]", zh: "(n.) 膳宿", collocations: [{ en: "reimbursed for", zh: "為...獲得報銷 (重點 for)" }] }, { en: "expenditure", ipa: "[ɪkˈspendɪtʃər]", zh: "(n.) 支出", phonics: "重音在 pen！ex-pen-di-ture。" }] }, phrases: ["reimbursed for", "the actual costs"], sentence: "It's very important to inform our keynote speakers that they will be reimbursed for the actual costs of travel and subsistence expenditures." },
+                { id: 4, translation: "請確保主講人在預訂航班前了解這一點。", stages: { words: [{ en: "aware", ipa: "[əˈwer]", zh: "(adj.) 意識到的", collocations: [{ en: "are aware of", zh: "意識到... (重點 of)" }] }] }, phrases: ["make sure that", "speakers are aware of this"], sentence: "Please make sure that our keynote speakers are aware of this before they book their flight." },
+                { id: 5, translation: "順帶一提，林博士提到妻子將與他同行。", stages: { words: [{ en: "mention", ipa: "[ˈmenʃn]", zh: "(v.) 提及", collocations: [{ en: "by the way", zh: "順帶一提 (重點 by)" }] }] }, phrases: ["Oh, by the way,", "travel with him."], sentence: "Oh, by the way, Dr. Lin, one of the keynote speakers from Sweden, mentioned that his wife will travel with him." },
+                { id: 6, translation: "她以前從未去過亞洲。", stages: { words: [{ en: "ticket", ipa: "[ˈtɪkɪt]", zh: "(n.) 票", collocations: [{ en: "never been to", zh: "從未去過... (重點 to)" }] }] }, phrases: ["She's never been to Asia before."], sentence: "She's never been to Asia before. What about her flight ticket cost?" },
+                { id: 7, translation: "我們將無法報銷陪同主講人的配偶產生的費用。", stages: { words: [{ en: "spouse", ipa: "[spaʊs]", zh: "(n.) 配偶", collocations: [{ en: "on their travels", zh: "在他們的旅途中 (重點 on)" }] }, { en: "incurred", ipa: "[ɪnˈkɜːrd]", zh: "(v.) 產生、招致", phonics: "ur 發 [ɜːr] 的捲舌音。" }] }, phrases: ["accompany our keynote speakers", "on their travels."], sentence: "We won't be able to reimburse any expenses incurred by spouses or other family members who accompany our keynote speakers on their travels." },
+                { id: 8, translation: "他需要自行承擔妻子的差旅費用。", stages: { words: [{ en: "expenses", ipa: "[ɪkˈspensɪz]", zh: "(n.) 費用", collocations: [{ en: "on his own", zh: "靠他自己 (重點 on)" }] }] }, phrases: ["travel expenses", "on his own."], sentence: "I will tell Dr. Lin that he needs to take care of his wife's travel expenses on his own." },
+                { id: 9, translation: "不過，林博士不需要支付任何額外的住宿費用。", stages: { words: [{ en: "accommodation", ipa: "[əˌkɑːməˈdeɪʃn]", zh: "(n.) 住宿", tip: "這是一個超級常考的商務旅遊字彙！", collocations: [{ en: "extra cost for", zh: "為...的額外費用 (重點 for)" }] }] }, phrases: ["any extra cost for the accommodation, though."], sentence: "Dr. Lin doesn't need to pay any extra cost for the accommodation, though." },
+                { id: 10, translation: "哦，說到高鐵，那就是另一回事了。", stages: { words: [{ en: "different", ipa: "[ˈdɪfrənt]", zh: "(adj.) 不同的", collocations: [{ en: "when it comes to", zh: "當說到... (重點 to)" }] }] }, phrases: ["Oh, when it comes to HSR,", "it's a different story."], sentence: "Oh, when it comes to HSR, it's a different story. We will pay for the business class." }
+            ]},
+            { id: 'L6', topic: "第六講", sentences: [
+                { id: 1, translation: "我現在正忙著某件事。", stages: { words: [{ en: "middle", ipa: "[ˈmɪdl]", zh: "(n.) 中間", collocations: [{ en: "in the middle of", zh: "正在...的中間/忙於... (重點 in)" }] }] }, phrases: ["I am in the middle of", "something now."], sentence: "I am in the middle of something now." },
+                { id: 2, translation: "我晚點再回覆你/打給你回電好嗎？", stages: { words: [{ en: "later", ipa: "[ˈleɪtər]", zh: "(adv.) 晚點", collocations: [{ en: "get back to you", zh: "回覆你 (重點 to)" }] }] }, phrases: ["Can I get back to you", "later?"], sentence: "Can I get back to you later?" },
+                { id: 3, translation: "我們可以言歸正傳了嗎？", stages: { words: [{ en: "business", ipa: "[ˈbɪznəs]", zh: "(n.) 商業、正事", tip: "非常經典的開會用語！", collocations: [{ en: "get down to business", zh: "言歸正傳 (重點 down)" }] }] }, phrases: ["Could we get down", "to business?"], sentence: "Could we get down to business?" },
+                { id: 4, translation: "這跟我們有什麼關係？", stages: { words: [{ en: "have", ipa: "[hæv]", zh: "(v.) 有", collocations: [{ en: "have to do with", zh: "與...有關 (重點 with)" }] }] }, phrases: ["What does it have to do", "with us?"], sentence: "What does it have to do with us?" },
+                { id: 5, translation: "當卡車衝進百貨公司時，他們正在為亞洲出差採購...", stages: { words: [{ en: "hijacked", ipa: "[ˈhaɪdʒækt]", zh: "(adj.) 被劫持的", phonics: "ed 遇到無聲子音 k，發 [t] 的音。" }, { en: "department", ipa: "[dɪˈpɑːrtmənt]", zh: "(n.) 百貨", collocations: [{ en: "shopping for", zh: "為...採購 (重點 for)" }] }] }, phrases: ["doing some shopping for", "this business trip"], sentence: "He and his wife were doing some shopping for this business trip to Asia when the hijacked truck drove into the department store....." },
+                { id: 6, translation: "我想他們仍在努力應對這起創傷事件。", stages: { words: [{ en: "struggling", ipa: "[ˈstrʌɡlɪŋ]", zh: "(v.) 掙扎、努力", collocations: [{ en: "cope with", zh: "應付、處理 (重點 with)" }] }, { en: "traumatic", ipa: "[trəˈmætɪk]", zh: "(adj.) 創傷的", phonics: "au 發 [ɔː] 的音。慢慢唸：trau-ma-tic。" }] }, phrases: ["still struggling to cope with", "this traumatic event."], sentence: "I guess they are still struggling to cope with this traumatic event." },
+                { id: 7, translation: "你能在這麼短的通知時間內找到人替代他嗎？", stages: { words: [{ en: "replace", ipa: "[rɪˈpleɪs]", zh: "(v.) 替換", collocations: [{ en: "at such short notice", zh: "在這麼短的通知內 (重點 at)" }] }] }, phrases: ["find someone to replace him", "at such short notice?"], sentence: "Can you find someone to replace him at such short notice?" },
+                { id: 8, translation: "我想我們最好找一些當地的演講者，以防萬一....", stages: { words: [{ en: "local", ipa: "[ˈloʊkl]", zh: "(adj.) 當地的", collocations: [{ en: "just in case", zh: "以防萬一 (重點 in)" }] }] }, phrases: ["find some local speakers,", "you know, just in case...."], sentence: "I think we'd better find some local speakers, you know, just in case...." }
+            ]},
+            { id: 'L7', topic: "補充 (作業)", sentences: [
+                { id: 1, translation: "第1講作業：角色扮演是我喜歡/擅長的事。", stages: { words: [{ en: "role-playing", ipa: "[ˈroʊlˌpleɪ.ɪŋ]", zh: "(n.) 角色扮演", tip: "商務訓練或面試中常見的名詞，代表情境模擬演練。" }] }, phrases: ["Role-playing", "is my cup of tea."], sentence: "Role-playing is my cup of tea." },
+                { id: 2, translation: "第1講作業：那太簡短了。你需要告訴他們更多細節。", stages: { words: [{ en: "concise", ipa: "[kənˈsaɪs]", zh: "(adj.) 簡明的", tip: "商務溝通非常講求 concise（簡明扼要）。", phonics: "字尾的 c 發 [s] 的音！", similarity: "小心不要和 precise (精確的) 搞混囉！" }, { en: "details", ipa: "[ˈdiːteɪlz]", zh: "(n.) 細節", phonics: "重音在第一音節 de！" }] }, phrases: ["That's too concise.", "tell them more details."], sentence: "That's too concise. You need to tell them more details." },
+                { id: 3, translation: "第1講作業：你是否徹底研究了這家公司，例如它的產品、服務、文化和使命？", stages: { words: [{ en: "thoroughly", ipa: "[ˈθɜːroʊli]", zh: "(adv.) 徹底地", breakdown: "thorough (徹底的) + ly (副詞字尾)。", phonics: "th 發無聲的 [θ]，要把舌尖輕輕放在上下齒之間喔！", tip: "在面試前 thoroughly research 是一定要做的功課。" }] }, phrases: ["Did you thoroughly research", "the company"], sentence: "Did you thoroughly research the company, say, its products, services, culture, and mission?" },
+                { id: 4, translation: "第2講作業：請問我該怎麼稱呼您？", stages: { words: [{ en: "address", ipa: "[əˈdres]", zh: "(v.) 稱呼、致詞", tip: "在此作動詞，是非常禮貌的商務問法。", posShift: "動詞「稱呼」是 {address:uh dress}，重音在後 [əˈdres]；名詞「地址」是 {address:add dress}，重音在前 [ˈædres]。點擊發音秒切換體會！" }] }, phrases: ["how I should address you?"], sentence: "May I ask how I should address you?" },
+                { id: 5, translation: "第2講作業：我們提供四種類型的攤位。", stages: { words: [{ en: "types", ipa: "[taɪps]", zh: "(n.) 類型", similarity: "和 kinds (種類) 意思相近，都可以互換使用。" }] }, phrases: ["We have four types", "of booths available"], sentence: "We have four types of booths available: linear booths, corner booths, peninsula booths, and island booths." },
+                { id: 6, translation: "第2講作業：我們將把直線型攤位排成一排。", stages: { words: [{ en: "arrange", ipa: "[əˈreɪndʒ]", zh: "(v.) 安排、排列", phonics: "字尾 ge 發 [dʒ] 的音。" }] }, phrases: ["We'll arrange", "the linear booths"], sentence: "We'll arrange the linear booths in a straight line." },
+                { id: 7, translation: "第2講作業：此價格包含增值稅。", stages: { words: [{ en: "includes", ipa: "[ɪnˈkluːdz]", zh: "(v.) 包含", breakdown: "in- (向內) + clude (關閉) ➡️ 關在裡面、包含。" }] }, phrases: ["This price includes", "value added tax."], sentence: "This price includes value added tax." },
+                { id: 8, translation: "第3講作業：我想我會選擇半島型攤位。", stages: { words: [{ en: "peninsula", ipa: "[pəˈnɪnsələ]", zh: "(n.) 半島", breakdown: "pene- (幾乎) + insula (島嶼) ➡️ 幾乎是個島。", collocations: [{ en: "go for", zh: "選擇..." }] }] }, phrases: ["I would go for", "the peninsula booth."], sentence: "I think I would go for the peninsula booth." },
+                { id: 9, translation: "第3講作業：你們為什麼都對半島型攤位這麼感興趣？", stages: { words: [{ en: "keen", ipa: "[kiːn]", zh: "(adj.) 渴望的", tip: "比 interested in 更強烈的渴望。", collocations: [{ en: "keen on", zh: "熱衷於" }] }] }, phrases: ["Why are you all", "so keen on"], sentence: "Why are you all so keen on the peninsula booth?" },
+                { id: 10, translation: "第3講作業：你能再跟我說一遍嗎？", stages: { words: [{ en: "run", ipa: "[rʌn]", zh: "(v.) 跑、運作", tip: "在商務口語中，run something by someone 意思是「把事情向某人說明/複述一遍」。", collocations: [{ en: "run that by me again", zh: "再跟我說一遍" }] }] }, phrases: ["run that by me again?"], sentence: "Could you please run that by me again?" },
+                { id: 11, translation: "第4講作業：你幫忙真是太好了。", stages: { words: [{ en: "kind", ipa: "[kaɪnd]", zh: "(adj.) 仁慈的", tip: "非常優雅的道謝句型。", collocations: [{ en: "kind of you", zh: "你真好" }] }] }, phrases: ["That's very kind of you", "to help."], sentence: "That's very kind of you to help." },
+                { id: 12, translation: "第4講作業：我期待收到你的回信。", stages: { words: [{ en: "forward", ipa: "[ˈfɔːrwərd]", zh: "(adv.) 向前", tip: "注意！looking forward to 後面的 to 是介系詞，動詞一定要加 ing 喔！", collocations: [{ en: "looking forward to", zh: "期待... (後接 V-ing)" }] }] }, phrases: ["I am looking forward to", "hearing from you."], sentence: "I am looking forward to hearing from you." },
+                { id: 13, translation: "第4講作業：你對細節確實很有眼光。", stages: { words: [{ en: "eye", ipa: "[aɪ]", zh: "(n.) 眼睛", tip: "have an eye for 是很棒的商務片語，代表很有鑑賞力或觀察力。", collocations: [{ en: "an eye for detail", zh: "對細節有眼光" }] }] }, phrases: ["You do have", "an eye for detail."], sentence: "You do have an eye for detail." },
+                { id: 14, translation: "第5講作業：他們需要提交原始收據以供報銷嗎？", stages: { words: [{ en: "submit", ipa: "[səbˈmɪt]", zh: "(v.) 提交", breakdown: "sub- (在下面) + mit (送出) ➡️ 由下往上呈交。" }, { en: "receipts", ipa: "[rɪˈsiːts]", zh: "(n.) 收據", phonics: "中間的 p 是安靜的守護者，完全不發音！唸作 re-CEETs。", tip: "出差報帳必備單字。" }] }, phrases: ["submit the original receipts", "for reimbursement?"], sentence: "Do they need to submit the original receipts for reimbursement?" },
+                { id: 15, translation: "第5講作業：每日津貼不超過 1500 新台幣。", stages: { words: [{ en: "allowance", ipa: "[əˈlaʊəns]", zh: "(n.) 津貼", breakdown: "allow (允許) + -ance (名詞字尾)。" }] }, phrases: ["daily allowance is", "no more than NT$ 1500."], sentence: "The daily allowance is no more than NT$ 1500." },
+                { id: 16, translation: "第5講作業：我們只支付經濟艙的費用。", stages: { words: [{ en: "economy", ipa: "[ɪˈkɑːnəmi]", zh: "(n.) 經濟", phonics: "重音在第二音節 co！", posShift: "形容詞有兩個：economic (經濟學的) 和 economical (節約的)。", collocations: [{ en: "pay for", zh: "支付...的費用" }] }] }, phrases: ["We only pay for", "the economy class."], sentence: "We only pay for the economy class." },
+                { id: 17, translation: "第6講作業：我現在正忙著某件事。晚點回覆你好嗎？", stages: { words: [{ en: "middle", ipa: "[ˈmɪdl]", zh: "(n.) 中間", tip: "in the middle of something 是委婉拒絕打擾的超好用句型。", collocations: [{ en: "in the middle of", zh: "正在忙於..." }] }] }, phrases: ["I am in the middle of", "something now."], sentence: "I am in the middle of something now. Can I get back to you later?" },
+                { id: 18, translation: "第6講作業：我們現在可以言歸正傳了嗎？", stages: { words: [{ en: "business", ipa: "[ˈbɪznəs]", zh: "(n.) 正事", tip: "用在會議中把偏離的話題拉回來。", collocations: [{ en: "get down to business", zh: "言歸正傳" }] }] }, phrases: ["Can we get down", "to business now?"], sentence: "Can we get down to business now?" },
+                { id: 19, translation: "第6講作業：我想他們仍在努力應對這起創傷事件。", stages: { words: [{ en: "struggling", ipa: "[ˈstrʌɡlɪŋ]", zh: "(v.) 掙扎、努力", tip: "指非常費力地去克服困難。", collocations: [{ en: "cope with", zh: "應付、處理" }] }, { en: "traumatic", ipa: "[trəˈmætɪk]", zh: "(adj.) 創傷的", phonics: "au 發 [ɔː] 的音。慢慢唸：trau-ma-tic。", similarity: "不要和 dramatic (戲劇性的) 搞混喔！" }] }, phrases: ["still struggling to cope with", "this traumatic event."], sentence: "I guess they are still struggling to cope with this traumatic event." },
+                { id: 20, translation: "第7講作業：你預訂了5間雙人房和1間連通房，對嗎？", stages: { words: [{ en: "booked", ipa: "[bʊkt]", zh: "(v.) 預訂", phonics: "ed 遇到無聲子音 k，要發 [t] 的音！" }, { en: "connecting", ipa: "[kəˈnektɪŋ]", zh: "(adj.) 連通的", posShift: "從動詞 connect (連接) 加上 ing 變成的形容詞。" }] }, phrases: ["You booked 5 double rooms", "and one connecting room"], sentence: "You booked 5 double rooms and one connecting room, right?" },
+                { id: 21, translation: "第7講作業：你有任何特殊要求嗎？", stages: { words: [{ en: "requests", ipa: "[rɪˈkwests]", zh: "(n.) 要求", breakdown: "re- (一再) + quest (尋求) ➡️ 懇求、要求。", collocations: [{ en: "any special requests", zh: "任何特殊要求" }] }] }, phrases: ["Do you have any", "special requests?"], sentence: "Do you have any special requests?" },
+                { id: 22, translation: "第7講作業：別擔心。一切都在掌控之中。", stages: { words: [{ en: "control", ipa: "[kənˈtroʊl]", zh: "(n.) 控制", phonics: "重音在 trol，o 發 [oʊ] 的長音。", collocations: [{ en: "under control", zh: "在掌控之中" }] }] }, phrases: ["Don't worry.", "Everything is under control."], sentence: "Don't worry. Everything is under control." },
+                { id: 23, translation: "第8講作業：如果你需要回飯店換衣服，我可以幫你代班。", stages: { words: [{ en: "cover", ipa: "[ˈkʌvər]", zh: "(v.) 覆蓋、代班", tip: "cover someone's shift 是職場必學的「幫忙代班」說法。", collocations: [{ en: "cover your shift", zh: "幫你代班" }] }] }, phrases: ["I can cover your shift", "if you need to dress up."], sentence: "I can cover your shift if you need to go back to the hotel to dress up." },
+                { id: 24, translation: "第8講作業：雖然不是燕尾服場合，但絕對是正式的。", stages: { words: [{ en: "event", ipa: "[ɪˈvent]", zh: "(n.) 活動、場合", similarity: "小心不要和 invent (發明) 搞混！", collocations: [{ en: "black-tie event", zh: "燕尾服/極正式場合" }] }] }, phrases: ["It's not a black-tie event,", "but is definitely formal"], sentence: "It's not a black-tie event, but is definitely formal, though." },
+                { id: 25, translation: "第8講作業：晚宴的服裝規定是什麼？正式還是休閒？", stages: { words: [{ en: "dress", ipa: "[dres]", zh: "(n.) 服裝", collocations: [{ en: "dress code", zh: "服裝規定" }] }] }, phrases: ["What is the dress code", "for the dinner?"], sentence: "What is the dress code for the dinner? Is it formal or casual?" },
+                { id: 26, translation: "第9講作業：我心裡七上八下的。我好緊張。", stages: { words: [{ en: "butterflies", ipa: "[ˈbʌtərflaɪz]", zh: "(n.) 蝴蝶", tip: "肚子裡有蝴蝶，是很經典的英文片語，形容非常緊張不安。" }] }, phrases: ["I have butterflies", "in my stomach."], sentence: "I have butterflies in my stomach. I am so nervous." },
+                { id: 27, translation: "第9講作業：所以，你在擔心餐桌禮儀？", stages: { words: [{ en: "manners", ipa: "[ˈmænərz]", zh: "(n.) 禮儀", similarity: "manner (不加s) 是方法/態度；manners (加s) 才是禮貌/禮儀喔！", collocations: [{ en: "table manners", zh: "餐桌禮儀" }] }] }, phrases: ["concerned about", "table manners?"], sentence: "So, you are concerned about table manners?" },
+                { id: 28, translation: "第9講作業：放輕鬆。我完全能理解你的窘境。", stages: { words: [{ en: "relate", ipa: "[rɪˈleɪt]", zh: "(v.) 聯繫、理解", posShift: "形容詞是 relative (相對的)，名詞是 relationship (關係)。", collocations: [{ en: "relate to", zh: "對...感同身受" }] }, { en: "fiasco", ipa: "[fiˈæskoʊ]", zh: "(n.) 慘敗、窘境", phonics: "重音在第二音節 as！fi-AS-co。", tip: "用來形容徹頭徹尾的失敗或窘境，是很高階的商務字彙喔！" }] }, phrases: ["I can totally relate", "to your fiasco."], sentence: "Relax. I can totally relate to your fiasco." }
+            ]}
+        ];
+
+        let activeLectureIdx = 6; 
+        let activeTab = 'words';
+        let currentPlayingId = null;
+        let stopFlag = false;
+        let synth = window.speechSynthesis;
+
+        const navContainer = document.getElementById('lecture-nav');
+        const contentContainer = document.getElementById('content-container');
+        const tabs = document.querySelectorAll('.stage-tab');
+
+        function initApp() {
+            renderNav();
+            renderContent();
+            setupTabs();
+            
+            document.addEventListener('click', function(e) {
+                const audioBtn = e.target.closest('.audio-btn');
+                if (audioBtn) {
+                    const text = audioBtn.getAttribute('data-text');
+                    const id = audioBtn.getAttribute('data-id');
+                    const loopCount = parseInt(audioBtn.getAttribute('data-loop')) || 1;
+                    playAudio(text, id, audioBtn, loopCount);
+                    return;
+                }
+
+                const copyBtn = e.target.closest('.copy-btn');
+                if (copyBtn) {
+                    const textToCopy = copyBtn.getAttribute('data-copytext');
+                    copyToClipboard(textToCopy, copyBtn);
+                }
+            });
+        }
+
+        // 📋 雙重保險一鍵複製引擎
+        function copyToClipboard(text, btnElement) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.position = "fixed";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    const originalHTML = btnElement.innerHTML;
+                    const originalClass = btnElement.className;
+                    
+                    btnElement.innerHTML = '✅ 已複製！';
+                    btnElement.className = "copy-btn inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full font-bold text-lg shadow-md transition-all bg-emerald-100 text-emerald-800 border border-emerald-200 w-full sm:w-auto";
+                    
+                    setTimeout(() => {
+                        btnElement.innerHTML = originalHTML;
+                        btnElement.className = originalClass;
+                    }, 2000);
+                }
+            } catch (err) {
+                console.error('無法複製，請檢查瀏覽器設定', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function updateTabStyles() {
+            tabs.forEach(t => {
+                if(t.getAttribute('data-stage') === activeTab) {
+                    t.className = `stage-tab flex-1 py-3 text-sm font-black rounded-xl transition-all bg-emerald-600 text-white shadow-md`;
+                } else {
+                    t.className = 'stage-tab flex-1 py-3 text-sm font-black rounded-xl transition-all text-gray-400 hover:bg-gray-50 bg-transparent';
+                }
+            });
+        }
+
+        function setupTabs() {
+            tabs.forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    activeTab = e.target.getAttribute('data-stage');
+                    updateTabStyles();
+                    stopAudio();
+                    renderContent();
+                });
+            });
+            updateTabStyles();
+        }
+
+        function renderNav() {
+            navContainer.innerHTML = '';
+            lecturesData.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                const isActive = activeLectureIdx === idx;
+                btn.className = `whitespace-nowrap px-6 py-2.5 rounded-2xl text-sm font-black transition-all shadow-sm flex-shrink-0 ${
+                    isActive 
+                    ? `bg-emerald-600 text-white shadow-lg transform scale-105` 
+                    : `bg-white text-gray-500 hover:bg-emerald-50 border border-gray-200`
+                }`;
+                btn.innerHTML = `${item.topic}`;
+                btn.onclick = () => {
+                    activeLectureIdx = idx;
+                    stopAudio();
+                    renderNav();
+                    renderContent();
+                };
+                navContainer.appendChild(btn);
+            });
+        }
+
+        function renderTextWithAudio(text, baseId) {
+            if (!text) return '';
+            text = text.replace(/\{([^:]+):([^}]+)\}/g, "|||$1|$2|||");
+            const tokens = text.split(/(\|\|\|[^|]+\|[^|]+\|\|\||\[.*?\]|[a-zA-Z]+(?:-[a-zA-Z]+)*)/g);
+            let resultHtml = '';
+
+            tokens.forEach((token, idx) => {
+                if (!token) return;
+                const uId = `${baseId}-${idx}`;
+
+                if (token.startsWith('|||') && token.endsWith('|||')) {
+                    const parts = token.slice(3, -3).split('|');
+                    const display = parts[0];
+                    const speak = parts[1];
+                    resultHtml += `<button class="audio-btn inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 rounded-lg font-bold transition-all shadow-sm active:scale-95 cursor-pointer text-sm bg-white/80 text-emerald-700 border-emerald-200 hover:bg-emerald-100 border" data-text="${speak}" data-id="${uId}" data-loop="1">${display} <span class="opacity-70">🔊</span></button>`;
+                } else if (token.startsWith('[') && token.endsWith(']')) {
+                    resultHtml += `<span class="font-mono text-rose-500 font-bold mx-0.5 tracking-wider">${token}</span>`;
+                } else if (/^[a-zA-Z]+(?:-[a-zA-Z]+)*$/.test(token)) {
+                    resultHtml += `<button class="audio-btn inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 rounded-lg font-bold transition-all shadow-sm active:scale-95 cursor-pointer text-sm bg-white/80 text-emerald-700 border-emerald-200 hover:bg-emerald-100 border" data-text="${token}" data-id="${uId}" data-loop="1">${token} <span class="opacity-70">🔊</span></button>`;
+                } else {
+                    resultHtml += token;
+                }
+            });
+            return resultHtml;
+        }
+
+        function renderContent() {
+            contentContainer.innerHTML = '';
+            const currentData = lecturesData[activeLectureIdx];
+
+            currentData.sentences.forEach((sent, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden relative pt-12 px-6 sm:px-10 pb-10 group animate-fade-in";
+                
+                const badge = document.createElement('div');
+                badge.className = "absolute top-0 left-0 bg-gray-50 text-gray-400 font-black px-6 py-2 rounded-br-[1.5rem] text-xs tracking-widest uppercase border-r border-b border-gray-100";
+                badge.textContent = `Q ${index + 1}`;
+                card.appendChild(badge);
+
+                if (activeTab === 'words') {
+                    const wordsContainer = document.createElement('div');
+                    wordsContainer.className = "space-y-12";
+                    
+                    sent.stages.words.forEach((word, wIdx) => {
+                        const wid = `word-${sent.id}-${wIdx}`;
+                        let html = `
+                            <div class="flex flex-col items-center text-center">
+                                <h3 class="text-4xl font-black text-gray-900 mb-2 tracking-tighter">${word.en}</h3>
+                                ${word.ipa ? `<span class="text-rose-500 font-mono text-xl font-bold mb-4 tracking-wider">${word.ipa}</span>` : ''}
+                                <div class="text-lg font-bold text-gray-700 bg-gray-50 px-6 py-2 rounded-2xl border border-gray-200 shadow-sm mb-6">
+                                    ${word.zh}
+                                </div>
+                                <button class="audio-btn mb-8 flex items-center justify-center gap-3 px-8 py-3 rounded-full font-black transition-all shadow-md active:scale-95 bg-emerald-600 hover:bg-emerald-700 text-white w-full sm:w-auto" data-text="${word.en}" data-id="${wid}" data-loop="10">
+                                    ▶ 連播 10 次
+                                </button>
+                                <div class="space-y-3 w-full text-left">
+                        `;
+
+                        if (word.tip) html += `<div class="bg-stone-50 p-5 rounded-2xl border border-stone-200 text-sm"><span class="text-[10px] font-black text-stone-500 block mb-2 tracking-widest uppercase">💡 重點提示</span><div class="leading-relaxed text-stone-700 font-medium">${renderTextWithAudio(word.tip, `${wid}-tip`)}</div></div>`;
+                        if (word.breakdown) html += `<div class="bg-sky-50 p-5 rounded-2xl border border-sky-200 text-sm"><span class="text-[10px] font-black text-sky-600 block mb-2 tracking-widest uppercase">🧩 字首字尾拆解</span><div class="leading-relaxed font-bold text-sky-800">${renderTextWithAudio(word.breakdown, `${wid}-brk`)}</div></div>`;
+                        if (word.posShift) html += `<div class="bg-amber-50 p-5 rounded-2xl border border-amber-200 text-sm"><span class="text-[10px] font-black text-amber-600 block mb-2 tracking-widest uppercase">🔄 詞性比較</span><div class="leading-relaxed font-bold text-amber-800">${renderTextWithAudio(word.posShift, `${wid}-pos`)}</div></div>`;
+                        if (word.phonics) html += `<div class="bg-rose-50 p-5 rounded-2xl border border-rose-200 text-sm"><span class="text-[10px] font-black text-rose-500 block mb-2 tracking-widest uppercase">🗣️ 發音法則</span><div class="leading-relaxed font-medium text-rose-800">${renderTextWithAudio(word.phonics, `${wid}-pho`)}</div></div>`;
+                        if (word.similarity) html += `<div class="bg-violet-50 p-5 rounded-2xl border border-violet-200 text-sm"><span class="text-[10px] font-black text-violet-600 block mb-2 tracking-widest uppercase">👀 形似字防護</span><div class="leading-relaxed font-medium text-violet-800">${renderTextWithAudio(word.similarity, `${wid}-sim`)}</div></div>`;
+                        
+                        if (word.collocations) {
+                            word.collocations.forEach((col, cIdx) => {
+                                const cid = `col-${sent.id}-${wIdx}-${cIdx}`;
+                                html += `
+                                <button class="audio-btn w-full p-5 rounded-3xl border transition-all text-center flex flex-col items-center gap-1 bg-emerald-50/50 border-emerald-100 hover:border-emerald-300 shadow-sm text-gray-800" data-text="${col.en}" data-id="${cid}" data-loop="1">
+                                    <div class="flex items-center gap-2 font-black text-xl text-emerald-600">🎯 ${col.en}</div>
+                                    <span class="text-sm font-bold opacity-80">${col.zh}</span>
+                                </button>`;
+                            });
+                        }
+                        
+                        html += `</div></div>`;
+                        const wordDiv = document.createElement('div');
+                        wordDiv.innerHTML = html;
+                        wordsContainer.appendChild(wordDiv);
+                    });
+                    card.appendChild(wordsContainer);
+                } else if (activeTab === 'phrases') {
+                    const phrasesContainer = document.createElement('div');
+                    phrasesContainer.className = "space-y-4";
+                    sent.phrases.forEach((phrase, pIdx) => {
+                        const pid = `phrase-${sent.id}-${pIdx}`;
+                        phrasesContainer.innerHTML += `
+                            <button class="audio-btn flex flex-col items-center w-full p-6 rounded-[2rem] transition-all bg-gray-50 text-gray-800 border border-gray-100 shadow-sm hover:bg-gray-100" data-text="${phrase}" data-id="${pid}" data-loop="1">
+                                <div class="mb-3 text-emerald-500">🔊</div>
+                                <span class="text-xl font-black text-center tracking-tight">${phrase}</span>
+                            </button>
+                        `;
+                    });
+                    card.appendChild(phrasesContainer);
+                } else if (activeTab === 'sentence') {
+                    const sid = `sent-${sent.id}`;
+                    const sentenceContainer = document.createElement('div');
+                    sentenceContainer.className = "text-center py-8";
+                    
+                    sentenceContainer.innerHTML = `
+                        <div class="text-emerald-200 text-5xl mx-auto mb-6">💬</div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-gray-900 leading-tight mb-8">"${sent.sentence}"</h2>
+                        <p class="text-gray-700 font-bold mb-12 text-lg bg-gray-50 px-6 py-3 rounded-2xl inline-block border border-gray-100 shadow-sm">${sent.translation}</p>
+                        
+                        <div class="flex flex-col sm:flex-row justify-center items-center gap-3">
+                            <button class="audio-btn inline-flex items-center justify-center gap-3 px-8 py-3 rounded-full font-black text-lg shadow-md transition-all active:scale-95 bg-emerald-600 hover:bg-emerald-700 text-white w-full sm:w-auto" data-text="${sent.sentence}" data-id="${sid}" data-loop="10">
+                                ▶ 全句連播 10 次
+                            </button>
+                            <button class="copy-btn inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full font-bold text-lg shadow-sm transition-all active:scale-95 bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 w-full sm:w-auto" data-copytext="${sent.sentence}">
+                                📋 一鍵複製
+                            </button>
+                        </div>
+                    `;
+                    card.appendChild(sentenceContainer);
+                }
+                
+                contentContainer.appendChild(card);
+            });
+        }
+
+        function stopAudio() {
+            stopFlag = true;
+            synth.cancel();
+            resetButtonStyles();
+            currentPlayingId = null;
+        }
+
+        function resetButtonStyles() {
+            if(!currentPlayingId) return;
+            const oldBtn = document.getElementById(currentPlayingId);
+            if(oldBtn && oldBtn.hasAttribute('data-original-class')) {
+                oldBtn.className = oldBtn.getAttribute('data-original-class');
+                if (oldBtn.hasAttribute('data-original-text')) {
+                    oldBtn.innerHTML = oldBtn.getAttribute('data-original-text');
+                }
+            }
+        }
+
+        function playAudio(textToSpeak, id, btnElement, loopCount) {
+            if (currentPlayingId === id) {
+                stopAudio();
+                return;
+            }
+
+            stopAudio();
+            stopFlag = false;
+            currentPlayingId = id;
+            
+            btnElement.setAttribute('data-original-class', btnElement.className);
+            if (loopCount > 1 && btnElement.innerHTML.includes('連播 10 次')) {
+                btnElement.setAttribute('data-original-text', btnElement.innerHTML);
+                btnElement.innerHTML = btnElement.innerHTML.replace('▶ 連播 10 次', '■ 停止');
+            }
+
+            btnElement.className = "audio-btn inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-black transition-all shadow-md active:scale-95 cursor-pointer text-sm bg-stone-800 text-white playing-pulse " + (loopCount > 1 ? "w-full sm:w-auto px-8 py-3 rounded-full text-lg" : "");
+
+            let count = 0;
+            const speakLoop = () => {
+                if (stopFlag || count >= loopCount) {
+                    resetButtonStyles();
+                    currentPlayingId = null;
+                    return;
+                }
+
+                const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85; 
+                
+                utterance.onend = () => {
+                    count++;
+                    if (!stopFlag && count < loopCount) {
+                        setTimeout(speakLoop, 700);
+                    } else {
+                        resetButtonStyles();
+                        currentPlayingId = null;
+                    }
+                };
+
+                utterance.onerror = () => {
+                    resetButtonStyles();
+                    currentPlayingId = null;
+                };
+
+                synth.speak(utterance);
+            };
+
+            speakLoop(); 
+        }
+
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
